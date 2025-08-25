@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Recipe Details</title>
+        <link rel="stylesheet" href="styles.css">
+        
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                line-height: 1.6;
+            }
+    
+            .language-selector {
+                text-align: right;
+                margin-bottom: 20px;
+            }
+    
+            .language-selector button {
+                margin-left: 10px;
+                padding: 5px 10px;
+                cursor: pointer;
+            }
+    
+            .active-lang {
+                background-color: #4CAF50;
+                color: white;
+            }
+    
+            #error-message {
+                color: red;
+                display: none;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="language-selector">
+            <button onclick="changeLanguage('en')">English</button>
+            <button onclick="changeLanguage('hi')">हिन्दी</button>
+            <button onclick="changeLanguage('te')">తెలుగు</button>
+        </div>
+    
+        <div id="error-message">Error loading translation files</div>
+    
+        <script>
+            // Configuration for translation files
+            const languageFiles = {
+                en: 'translations/en.json',  // Corrected to map 'en' to 'en.json'
+                hi: 'translations/hi.json',  // Hindi file
+                te: 'translations/te.json',  // Telugu file
+            };
+    
+            // Function to fetch translation file
+            async function fetchTranslation(lang) {
+                try {
+                    const response = await fetch(languageFiles[lang]);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('Error fetching translation:', error);
+                    document.getElementById('error-message').style.display = 'block';
+                    return null;
+                }
+            }
+    
+            // Function to change language
+            async function changeLanguage(lang) {
+                const translations = await fetchTranslation(lang);
+                
+                if (translations) {
+                    // Hide error message if translations loaded successfully
+                    document.getElementById('error-message').style.display = 'none';
+    
+                    // Update text content
+                    Object.keys(translations).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = translations[id];
+                        }
+                    });
+    
+                    // Update language button styles
+                    const langButtons = document.querySelectorAll('.language-selector button');
+                    langButtons.forEach(button => {
+                        button.classList.remove('active-lang');
+                        if (button.textContent.toLowerCase().startsWith(lang)) {
+                            button.classList.add('active-lang');
+                        }
+                    });
+    
+                    // Update page language attribute
+                    document.documentElement.lang = lang;
+                }
+            } 
+    
+            // Set English as default language on page load
+            changeLanguage('en');
+        </script>
+    
+        <div class="header-container">
+            <h1 id="recipe-title">Culinary Recipe Database</h1>
+            <div class="auth-section">
+                <a href="index.html" class="back-button" id="back-link">Back to Recipes</a>
+            </div>
+        </div>
+    
+        <div id="recipeDetailsContainer" class="recipe-details-page">
+            <!-- Recipe details will be dynamically loaded here -->
+            <!-- <h2 id="recipe-name">ingredients</h2>
+            <p id="recipe-description">instructions</p> -->
+        </div>
+    
+        <script src="recipe-details.js"></script>
+    </body>
+    </html>
+    
